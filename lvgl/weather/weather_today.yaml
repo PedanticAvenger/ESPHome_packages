@@ -1,0 +1,174 @@
+---
+# Weather for today from Home Assistant
+#
+# vars:
+#   size: icon size (e.g., 200)
+#   weather_entity:
+#   weather_summary:
+
+mapping:
+  - id: weather_icon_${size}
+    from: string
+    to: image
+    entries:
+      clear-night: clear_night_${size}
+      cloudy: cloudy_${size}
+      exceptional: exceptional_${size}
+      fog: fog_${size}
+      hail: hail_${size}
+      lightning: lightning_${size}
+      lightning-rainy: lightning_rainy_${size}
+      partlycloudy: partlycloudy_${size}
+      pouring: pouring_${size}
+      rainy: rainy_${size}
+      snowy: snowy_${size}
+      snowy-rainy: snowy_rainy_${size}
+      sunny: sunny_${size}
+      windy: windy_${size}
+      windy-variant: windy_${size}
+      unknown: unknown_${size}
+      unavailable: unknown_${size}
+
+text_sensor:
+  - platform: homeassistant
+    entity_id: ${weather_entity | default("weather.home")}
+    id: weather_condition
+    on_value:
+      then:
+        - lvgl.image.update:
+            id: weather_condition_icon
+            src: !lambda 'return id(weather_icon_${size})[x];'
+        - lvgl.image.update:
+            id: weather_condition_icon2
+            src: !lambda 'return id(weather_icon_${size})[x];'
+
+  - platform: homeassistant
+    entity_id: ${weather_entity | default("weather.home")}
+    attribute: temperature
+    id: outdoor_temperature
+    on_value:
+      then:
+        # Update weather_condition
+        - lvgl.label.update:
+            id: weather_temperature_today
+            text:
+              format: "%s °C"
+              args: ['id(outdoor_temperature).state.c_str()']
+        - lvgl.label.update:
+            id: weather_temperature_today2
+            text:
+              format: "%s °C"
+              args: ['id(outdoor_temperature).state.c_str()']        
+
+  - platform: homeassistant
+    entity_id: ${weather_entity | default("weather.home")}
+    attribute: wind_speed
+    id: weather_windspeed
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: weather_windspeed_today
+            text:
+              format: "%s km/h"
+              args: ['id(weather_windspeed).state.c_str()']
+        - lvgl.label.update:
+            id: weather_windspeed_today2
+            text:
+              format: "%s km/h"
+              args: ['id(weather_windspeed).state.c_str()']
+
+  - platform: homeassistant
+    entity_id: ${weather_entity | default("weather.home")}
+    id: wind_bearing
+    on_value:
+      - lvgl.label.update:
+          id: weather_windspeed_bearing
+          text: !lambda |-
+            switch(atoi(x.c_str())) {
+              case 0 ... 11: return "N";
+              case 12 ... 34: return "NNE";
+              case 35 ... 56: return "NE";
+              case 57 ... 79: return "ENE";
+              case 80 ... 101: return "E";
+              case 102 ... 124: return "ESE";
+              case 125 ... 146: return "SE";
+              case 147 ... 169: return "SSE";
+              case 170 ... 191: return "S";
+              case 192 ... 214: return "SSW";
+              case 215 ... 236: return "SW";
+              case 237 ... 259: return "WSW";
+              case 260 ... 281: return "W";
+              case 282 ... 304: return "WNW";
+              case 305 ... 326: return "NW";
+              case 327 ... 348: return "NNW";
+              default: return "?";
+            }
+
+# Weather icons - included automatically
+# https://github.com/manifestinteractive/weather-underground-icons
+image:
+  rgb565:
+    alpha_channel:
+      - file: components/weather/assets/images/nt_clear.svg
+        id: clear_night_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/cloudy.svg
+        id: cloudy_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/tstorms.svg
+        id: exceptional_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/fog.svg
+        id: fog_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/sleet.svg
+        id: hail_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/chancetstorms.svg
+        id: lightning_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/tstorms.svg
+        id: lightning_rainy_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/partlycloudy.svg
+        id: partlycloudy_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/rain.svg
+        id: pouring_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/chancerain.svg
+        id: rainy_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/snow.svg
+        id: snowy_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/chancesleet.svg
+        id: snowy_rainy_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/sunny.svg
+        id: sunny_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/windy.svg
+        id: windy_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/unknown.svg
+        id: unknown_${size}
+        resize: ${size}x${size}
+
+      - file: components/weather/assets/images/circle-slash.svg
+        id: unavailable_${size}
+        resize: ${size}x${size}

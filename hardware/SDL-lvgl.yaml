@@ -1,0 +1,23 @@
+# SDL screen for testing
+# Hardware configuration file
+---
+
+esphome:
+  min_version: 2026.3.0
+
+
+light:
+  - platform: monochromatic
+    name: "Display Backlight"
+    output: fake_backlight_output
+    id: display_backlight
+    default_transition_length: 1s
+    gamma_correct: 2.8
+
+output:
+  - platform: template
+    id: fake_backlight_output
+    type: float
+    write_action:
+      - lambda: |-
+          // No operation

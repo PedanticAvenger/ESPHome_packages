@@ -1,0 +1,178 @@
+---
+# Styles for Weather forecast
+.forecast_styles:
+    - &weather_obj_base
+      grid_cell_x_align: stretch
+      grid_cell_y_align: stretch
+      
+    - &forecast_obj_base
+      height: SIZE_CONTENT
+      width: SIZE_CONTENT
+      bg_color: gray200
+      bg_opa: cover
+      radius: 3
+      pad_top: 2
+      pad_bottom : 2
+      layout:
+        type: flex
+        flex_flow: COLUMN
+        flex_align_cross: center
+        flex_align_track: center
+        pad_column: 0
+        pad_row: 2
+
+    - &forecast_label_base
+      text_font: roboto_14
+      height: SIZE_CONTENT
+
+    - &forecast_label_base_lo
+      height: SIZE_CONTENT
+      text_font: roboto_18
+      text_color: dodgerblue
+
+    - &forecast_image_base
+      height: SIZE_CONTENT
+      
+lvgl:
+  pages:
+    - id: weather_page
+      layout: 4x4
+      widgets:
+        - obj:
+            <<: *weather_obj_base
+            grid_cell_row_pos: 0
+            grid_cell_column_pos: 0
+            grid_cell_row_span: 2
+            grid_cell_column_span: 2 
+            widgets:
+              - label:
+                  align: TOP_LEFT
+                  x: 30
+                  y: 20
+                  text: "---°C"
+                  id: weather_temperature_today2
+                  text_font: roboto_48
+              - label:
+                  align: TOP_LEFT
+                  x: 30
+                  y: 80
+                  text: "x.xkm/h"
+                  id: weather_windspeed_today2
+                  text_font: roboto_36
+              - label:
+                  align: TOP_LEFT
+                  x: 200
+                  y: 80
+                  text: "-N-"
+                  id: weather_windspeed_bearing
+                  text_font: roboto_36       
+
+
+        - obj:
+            <<: *weather_obj_base
+            grid_cell_row_pos: 0
+            grid_cell_column_pos: 2
+            grid_cell_row_span: 2
+            grid_cell_column_span: 2          
+            widgets:
+              - image:
+                 src: unknown_150
+                 id: weather_condition_icon
+                 align: center
+  
+  
+        - obj:
+            <<: *forecast_obj_base
+            grid_cell_row_pos: 2
+            grid_cell_column_pos: 0
+            grid_cell_row_span: 2
+            grid_cell_column_span: 1
+            widgets:
+                - label:
+                    id: forecast_day_0
+                    <<: *forecast_label_base
+                    text: ???
+                - image:
+                    id: forecast_condition_icon_0
+                    <<: *forecast_label_base
+                    src: unknown_80
+                - label:
+                    id: forecast_temperature_hi_0
+                    <<: *forecast_label_base
+                    text: "---°"
+                - label:
+                    id: forecast_temperature_lo_0
+                    <<: *forecast_label_base_lo
+                    text: "---°"
+        - obj:
+            <<: *forecast_obj_base
+            grid_cell_row_pos: 2
+            grid_cell_column_pos: 1
+            grid_cell_row_span: 2
+            grid_cell_column_span: 1            
+            widgets:
+                - label:
+                    id: forecast_day_1
+                    <<: *forecast_label_base
+                    text: ???
+                - image:
+                    id: forecast_condition_icon_1
+                    <<: *forecast_label_base
+                    src: unknown_80
+                - label:
+                    id: forecast_temperature_hi_1
+                    <<: *forecast_label_base
+                    text: "---°"
+                - label:
+                    id: forecast_temperature_lo_1
+                    <<: *forecast_label_base_lo
+                    text: "---°"
+        - obj:
+            <<: *forecast_obj_base
+            grid_cell_row_pos: 2
+            grid_cell_column_pos: 2
+            grid_cell_row_span: 2
+            grid_cell_column_span: 1            
+            widgets:
+                - label:
+                    id: forecast_day_2
+                    <<: *forecast_label_base
+                    text: ???
+                - image:
+                    id: forecast_condition_icon_2
+                    <<: *forecast_label_base
+                    src: unknown_80
+                - label:
+                    id: forecast_temperature_hi_2
+                    <<: *forecast_label_base
+                    text: "---°"
+                - label:
+                    id: forecast_temperature_lo_2
+                    <<: *forecast_label_base_lo
+                    text: "---°"
+        - obj:
+            <<: *forecast_obj_base
+            grid_cell_row_pos: 2
+            grid_cell_column_pos: 3
+            grid_cell_row_span: 2
+            grid_cell_column_span: 1            
+            widgets:
+                - label:
+                    id: forecast_day_3
+                    <<: *forecast_label_base
+                    text: ???
+                - image:
+                    id: forecast_condition_icon_3
+                    <<: *forecast_label_base
+                    src: unknown_80
+                - label:
+                    id: forecast_temperature_hi_3
+                    <<: *forecast_label_base
+                    text: "---°"
+                - label:
+                    id: forecast_temperature_lo_3
+                    <<: *forecast_label_base_lo
+                    text: "---°"                  
+      on_swipe_right:
+        then:
+          lvgl.page.show: main_page

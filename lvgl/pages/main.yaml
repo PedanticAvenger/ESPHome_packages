@@ -1,0 +1,158 @@
+---
+
+lvgl:
+  pages:
+    - id: main_page
+      bg_color: 0x4b00bd
+      widgets:
+        - obj: # clock container
+            height: 320
+            width: 320
+            align: LEFT_MID
+            pad_all: 0
+            border_width: 0
+            bg_color: 0xFFFFFF
+            widgets:
+              - meter: # clock face
+                  height: 300
+                  width: 300
+                  align: CENTER
+                  bg_opa: TRANSP
+                  border_width: 0
+                  text_color: 0x000000
+                  text_font: roboto_24
+                  scales:
+                    - range_from: 0 # minutes scale
+                      range_to: 60
+                      angle_range: 360
+                      rotation: 270
+                      ticks:
+                        width: 1
+                        count: 61
+                        length: 10
+                        color: 0x000000
+                      indicators:
+                        - line:
+                            id: minute_hand
+                            width: 3
+                            color: 0xa6a6a6
+                            r_mod: -4
+                            value: 0
+                    - range_from: 1 # hours scale for labels
+                      range_to: 12
+                      angle_range: 330
+                      rotation: 300
+                      ticks:
+                        width: 1
+                        count: 12
+                        length: 1
+                        major:
+                          stride: 1
+                          width: 6
+                          length: 15
+                          color: 0xC0C0C0
+                          label_gap: 12
+                    - range_from: 0 # hi-res hours scale for hand
+                      range_to: 720
+                      angle_range: 360
+                      rotation: 270
+                      ticks:
+                        count: 2
+                      indicators:
+                        - line:
+                            id: hour_hand
+                            width: 5
+                            color: 0xa6a6a6
+                            r_mod: -40
+                            value: 0
+              - label:
+                  id: day_label
+                  x: 5
+                  y: 2
+              - label:
+                  id: date_label
+                  x: 5
+                  y: 22
+
+        - obj:
+            id: obj_weather
+            x: 320
+            y: 0
+            width: 160
+            height: 320
+            bg_color: 0xE58948
+            bg_opa: 0%
+            border_width: 0
+            border_color: 0x4B5563
+            radius: 8
+            widgets:
+              - image:
+                 x: 0
+                 y: -10
+                 src: unknown_150
+                 id: weather_condition_icon2
+                 align: TOP_LEFT
+              - label:
+                  id: lv_label_temp
+                  x: 0
+                  y: 130
+                  width: 55
+                  height: 30
+                  text: "Temp:"
+              - label:
+                  id: weather_temperature_today
+                  x: 50
+                  y: 130
+                  width: 100
+                  height: 30
+                  text: "----°C"
+                  text_align: CENTER
+                  text_font: roboto_20
+              - label:
+                  id: lv_label_wind
+                  x: 0
+                  y: 160
+                  width: 60
+                  height: 30
+                  text: "Wind:"
+                  text_font: roboto_20
+              - label:
+                  id: weather_windspeed_today
+                  x: 60
+                  y: 160
+                  width: 90
+                  height: 30
+                  text: "XX.Xskm/h"
+                  text_font: roboto_20
+
+      on_swipe_left:
+        then:
+          lvgl.page.show: weather_page
+
+script:
+  - id: time_update
+    then:
+      - lvgl.indicator.update:
+          id: minute_hand
+          value: !lambda |-
+            return id(time_comp).now().minute;
+      - lvgl.indicator.update:
+          id: hour_hand
+          value: !lambda |-
+            auto now = id(time_comp).now();
+            return std::fmod(now.hour, 12) * 60 + now.minute;
+      - lvgl.label.update:
+          id: date_label
+          text: !lambda |-
+            static const char * const mon_names[] = {"JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                                                     "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
+            static char date_buf[8];
+            auto now = id(time_comp).now();
+            snprintf(date_buf, sizeof(date_buf), "%s %2d", mon_names[now.month-1], now.day_of_month);
+            return date_buf;
+      - lvgl.label.update:
+          id: day_label
+          text: !lambda |-
+            static const char * const day_names[] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+            return day_names[id(time_comp).now().day_of_week - 1];
+
